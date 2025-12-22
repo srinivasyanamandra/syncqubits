@@ -1,2 +1,0 @@
-# syncqubits
-My Dream project 

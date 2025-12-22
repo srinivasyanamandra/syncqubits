@@ -5,39 +5,32 @@ spring:
 
   # Database Configuration
   datasource:
-    url: jdbc:postgresql://localhost:5432/testimonials_db
+    url: jdbc:postgresql://localhost:5432/syncqubits
     username: postgres
-    password: your_password_here
+    password: Srinu19#
     driver-class-name: org.postgresql.Driver
 
   # JPA/Hibernate Configuration
   jpa:
     hibernate:
-      ddl-auto: validate # Use 'validate' in production, 'update' for development, 'create-drop' for testing
+      ddl-auto: update
     show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
+        default_schema: public
+        # JVM Default Timezone (affects LocalDateTime.now(), @PrePersist, etc.)
         jdbc:
-          batch_size: 10
-          fetch_size: 50
-        order_inserts: true
-        order_updates: true
-        use_sql_comments: true
+          time_zone: Asia/Kolkata
 
   # Jackson Configuration (Global JSON settings)
   jackson:
-    default-property-inclusion: non_null
-    serialization:
-      write-dates-as-timestamps: false
-      indent-output: true
-    deserialization:
-      fail-on-unknown-properties: false
-
-  # MVC Configuration
-  mvc:
-    throw-exception-if-no-handler-found: true
+    # serialization:
+      # write-dates-as-timestamps: false
+    # Jackson Global Timezone Configuration
+    time-zone: Asia/Kolkata
+    date-format: yyyy-MM-dd'T'HH:mm:ss
 
   web:
     resources:
@@ -45,7 +38,7 @@ spring:
 
 # Server Configuration
 server:
-  port: 8080
+  port: 2004
   servlet:
     context-path: /
   compression:

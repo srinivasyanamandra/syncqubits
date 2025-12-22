@@ -12,9 +12,9 @@ import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -31,6 +31,7 @@ public class JacksonConfig {
     @Bean
     @Primary
     public ObjectMapper objectMapper() {
+        ObjectMapper objectMapper = new ObjectMapper();
 
         // Module supporting Java time
         JavaTimeModule javaTimeModule = new JavaTimeModule();
@@ -47,12 +48,15 @@ public class JacksonConfig {
                 new LocalDateTimeSerializer(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT))
         );
 
-        return Jackson2ObjectMapperBuilder.json()
-                .modules(javaTimeModule)
-                .serializationInclusion(JsonInclude.Include.NON_NULL)
-                .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-                .timeZone(TimeZone.getTimeZone(IST_ZONE))
-                .build();
+        // Register the Java Time module
+        objectMapper.registerModule(javaTimeModule);
+
+        // Configure serialization settings
+        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        objectMapper.setTimeZone(TimeZone.getTimeZone(IST_ZONE));
+
+        return objectMapper;
     }
 
     /**
@@ -95,5 +99,16 @@ public class JacksonConfig {
                             "Accepted formats: 'yyyy-MM-dd HH:mm:ss' or 'yyyy-MM-ddTHH:mm:ss'"
             );
         }
+    }
+
+    // New: expose a Clock bean set to Asia/Kolkata for injection elsewhere
+    @Bean
+    public Clock kolkataClock() {
+        return Clock.system(IST_ZONE);
+    }
+
+    // New: convenience utility to get current LocalDateTime in Asia/Kolkata
+    public static LocalDateTime nowInKolkata() {
+        return LocalDateTime.now(IST_ZONE);
     }
 }
